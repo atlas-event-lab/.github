@@ -110,35 +110,7 @@ That is the kind of thing this lab is for.
 
 ## Architecture at a glance
 
-```mermaid
-flowchart TB
-    user([User / Client])
-    subgraph edge[Edge]
-        gw[API Gateway]
-        kc[(Keycloak · OIDC / JWT)]
-    end
-    subgraph apps[Services · database-per-service]
-        usr[User]
-        fl[Flight]
-        ht[Hotel]
-        inv[Inventory]
-        cart[Travel Cart]
-        bk[Booking]
-        pay[Payment]
-        srch[Search · CQRS]
-    end
-    kafka{{Apache Kafka · domain events}}
-    psp[[Fake Payment Provider]]
-
-    user --> gw
-    gw --> usr & fl & ht & cart & bk & srch
-    bk -.->|each service validates JWT| kc
-    bk <-->|saga choreography| kafka
-    inv <--> kafka
-    pay <--> kafka
-    srch <-->|read models| kafka
-    pay --> psp
-```
+![Atlas architecture — 8 services around a Kafka event backbone, one PostgreSQL database per service, Keycloak at the edge and an LGTM observability stack, all on Kubernetes](../assets/architecture-overview.svg)
 
 **Non-negotiable principles:** database per service (no cross-service joins or foreign keys) ·
 no distributed transactions / 2PC — consistency via the **Saga pattern** · events preferred over
@@ -163,7 +135,6 @@ in Grafana. The [`atlas repo`](https://github.com/atlas-event-lab/atlas) is the 
 
 > Just want to poke the API by hand? The hub repo also has a local Docker-Compose walkthrough —
 > the experiments, though, need Kubernetes.
-
 ## Across the organization
 
 - **[`atlas`](https://github.com/atlas-event-lab/atlas)** — the hub: what Atlas is, how it fits together, how to run
@@ -177,6 +148,13 @@ in Grafana. The [`atlas repo`](https://github.com/atlas-event-lab/atlas) is the 
   [hotel-service](https://github.com/atlas-event-lab/atlas-hotel-service),
   [user-service](https://github.com/atlas-event-lab/atlas-user-service),
   [travel-cart-service](https://github.com/atlas-event-lab/atlas-travel-cart-service).
+
+## Tech stack
+
+Java 21 · Spring Boot · Spring Data JPA · PostgreSQL · Apache Kafka · Redis · Keycloak ·
+nginx / ingress-nginx · Docker · Kubernetes · Helm · Argo CD · Strimzi · CloudNativePG · KEDA ·
+Prometheus · Loki · Tempo · Grafana · GitHub Actions · k6 · Terraform
+
 
 ## About
 
